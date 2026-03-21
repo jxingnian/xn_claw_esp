@@ -1,0 +1,12 @@
+# ESP-IDF 构建输出
+build/
+temp/
+sdkconfig
+sdkconfig.old
+
+# 依赖管理
+managed_components/
+
+# IDE 和编辑器
+.vscode/
+.idea/
