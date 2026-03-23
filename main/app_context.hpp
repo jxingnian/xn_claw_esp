@@ -3,6 +3,12 @@
 #include <cstdint>
 #include <string>
 
+enum class WifiLinkState {
+    Disconnected,
+    Connected,
+    ConnectFailed,
+};
+
 enum class AppState {
     Boot,
     WifiConnecting,
@@ -18,7 +24,7 @@ enum class AppState {
 struct AppConfig {
     std::string device_id = "esp32-dev-01";
     std::string firmware_version = "dev";
-    std::string gateway_base_url = "http://127.0.0.1:18789";
+    std::string gateway_base_url = "http://192.168.4.1:18789";
     std::string gateway_token;
     std::string audio_format = "pcm";
     uint32_t sample_rate = 16000;
@@ -41,6 +47,7 @@ struct TaskInfo {
 struct AppContext {
     AppConfig config;
     AppState state = AppState::Boot;
+    WifiLinkState wifi_state = WifiLinkState::Disconnected;
     SessionInfo session;
     TaskInfo task;
     bool wifi_ready = false;

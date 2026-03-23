@@ -87,8 +87,21 @@ void AppStateMachine::handle_boot() {
 }
 
 void AppStateMachine::handle_wifi_connecting() {
-    ESP_LOGI(kTag, "wifi: manager initialized, waiting for real connect signal");
-    switch_to(AppState::SessionOpening);
+    if (context_.state_tick == 1) {
+        ESP_LOGI(kTag, "wifi: waiting for connection");
+    }
+
+    switch (context_.wifi_state) {
+        case WifiLinkState::Connected:
+            switch_to(AppState::SessionOpening);
+            return;
+        case WifiLinkState::ConnectFailed:
+            context_.last_error = "wifi connect failed";
+            switch_to(AppState::Error);
+            return;
+        case WifiLinkState::Disconnected:
+            return;
+    }
 }
 
 void AppStateMachine::handle_session_opening() {

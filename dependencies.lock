@@ -97,22 +97,11 @@ dependencies:
     source:
       type: idf
     version: 5.5.2
-  supcik/state_machine:
-    component_hash: 64ce4be51a5c3eb77fccd62dbd42414f86134f6c6efc8f8b33b2bee4e6620d38
-    dependencies:
-    - name: idf
-      require: private
-      version: '>=5.3'
-    source:
-      registry_url: https://components.espressif.com/
-      type: service
-    version: 1.0.0
 direct_dependencies:
 - espressif/button
 - espressif/esp_audio_codec
 - espressif/gmf_ai_audio
 - idf
-- supcik/state_machine
-manifest_hash: 1de037ef02905c6b8ce15432d9d76759d62526368fe65134c3eae44ca8fa28d4
+manifest_hash: 64b0f712bcb81afc24542d75ca94823fc5ac93881e2ae84d4972884e35708fd9
 target: esp32
 version: 2.0.0
