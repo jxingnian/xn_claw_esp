@@ -2,6 +2,7 @@
 
 #include <cstdint>
 #include <string>
+#include <vector>
 
 enum class WifiLinkState {
     Disconnected,
@@ -44,12 +45,20 @@ struct TaskInfo {
     std::string error_message;
 };
 
+struct AudioCaptureBuffer {
+    std::vector<int16_t> pcm_samples;
+    bool capture_requested = false;
+    bool capturing = false;
+    bool capture_complete = false;
+};
+
 struct AppContext {
     AppConfig config;
     AppState state = AppState::Boot;
     WifiLinkState wifi_state = WifiLinkState::Disconnected;
     SessionInfo session;
     TaskInfo task;
+    AudioCaptureBuffer audio_capture;
     bool wifi_ready = false;
     bool audio_ready = false;
     std::string last_error;

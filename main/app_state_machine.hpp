@@ -17,6 +17,10 @@ class AppStateMachine {
     void handle_wifi_connecting();
     void handle_session_opening();
     void handle_idle();
+    void handle_recording();
+    void handle_uploading();
+    void handle_waiting_result();
+    void handle_showing_text();
     void handle_error();
 
     AppContext& context_;

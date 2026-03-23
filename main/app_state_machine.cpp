@@ -52,11 +52,16 @@ void AppStateMachine::step() {
             handle_idle();
             break;
         case AppState::Recording:
+            handle_recording();
+            break;
         case AppState::Uploading:
+            handle_uploading();
+            break;
         case AppState::WaitingResult:
+            handle_waiting_result();
+            break;
         case AppState::ShowingText:
-            ESP_LOGI(kTag, "state %s is not implemented yet", state_name(context_.state));
-            switch_to(AppState::Idle);
+            handle_showing_text();
             break;
         case AppState::Error:
             handle_error();
@@ -122,6 +127,80 @@ void AppStateMachine::handle_session_opening() {
 void AppStateMachine::handle_idle() {
     if (context_.state_tick == 1) {
         ESP_LOGI(kTag, "idle: waiting for input");
+        switch_to(AppState::Recording);
+    }
+}
+
+void AppStateMachine::handle_recording() {
+    if (context_.state_tick == 1) {
+        std::string error_message;
+        if (!platform_.start_capture(context_, error_message)) {
+            context_.last_error = error_message;
+            switch_to(AppState::Error);
+            return;
+        }
+
+        ESP_LOGI(kTag, "recording: capture triggered");
+        return;
+    }
+
+    if (context_.audio_capture.capture_complete) {
+        ESP_LOGI(kTag,
+                 "recording complete: %u samples",
+                 static_cast<unsigned>(context_.audio_capture.pcm_samples.size()));
+        switch_to(AppState::Uploading);
+    }
+}
+
+void AppStateMachine::handle_uploading() {
+    std::string error_message;
+    if (!voice_client_.create_task(
+            context_.config, context_.session, context_.audio_capture, context_.task, error_message)) {
+        context_.last_error = error_message;
+        switch_to(AppState::Error);
+        return;
+    }
+
+    ESP_LOGI(kTag,
+             "task created: task_id=%s status=%s",
+             context_.task.task_id.c_str(),
+             context_.task.status.c_str());
+    switch_to(AppState::WaitingResult);
+}
+
+void AppStateMachine::handle_waiting_result() {
+    if (context_.state_tick % 10 != 1) {
+        return;
+    }
+
+    std::string error_message;
+    if (!voice_client_.query_task(context_.config, context_.task, error_message)) {
+        context_.last_error = error_message;
+        switch_to(AppState::Error);
+        return;
+    }
+
+    ESP_LOGI(kTag, "task polling: status=%s", context_.task.status.c_str());
+    if (context_.task.status == "ready") {
+        switch_to(AppState::ShowingText);
+        return;
+    }
+
+    if (context_.task.status == "failed") {
+        context_.last_error = context_.task.error_message.empty() ? "task failed"
+                                                                  : context_.task.error_message;
+        switch_to(AppState::Error);
+    }
+}
+
+void AppStateMachine::handle_showing_text() {
+    if (context_.state_tick == 1) {
+        ESP_LOGI(kTag, "recognized: %s", context_.task.recognized_text.c_str());
+        ESP_LOGI(kTag, "reply: %s", context_.task.reply_text.c_str());
+    }
+
+    if (context_.state_tick > 20) {
+        switch_to(AppState::Idle);
     }
 }
 
