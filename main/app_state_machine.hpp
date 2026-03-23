@@ -1,6 +1,7 @@
 #pragma once
 
 #include "app_context.hpp"
+#include "app_platform.hpp"
 #include "esp32voice_client.hpp"
 
 class AppStateMachine {
@@ -19,5 +20,6 @@ class AppStateMachine {
     void handle_error();
 
     AppContext& context_;
+    AppPlatform platform_;
     Esp32VoiceClient voice_client_;
 };

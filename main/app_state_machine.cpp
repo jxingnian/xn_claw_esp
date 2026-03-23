@@ -75,12 +75,19 @@ void AppStateMachine::switch_to(AppState next_state) {
 }
 
 void AppStateMachine::handle_boot() {
-    ESP_LOGI(kTag, "boot: init config and runtime context");
+    std::string error_message;
+    if (!platform_.init(context_, error_message)) {
+        context_.last_error = error_message;
+        switch_to(AppState::Error);
+        return;
+    }
+
+    ESP_LOGI(kTag, "boot: platform ready");
     switch_to(AppState::WifiConnecting);
 }
 
 void AppStateMachine::handle_wifi_connecting() {
-    ESP_LOGI(kTag, "wifi: placeholder connect flow");
+    ESP_LOGI(kTag, "wifi: manager initialized, waiting for real connect signal");
     switch_to(AppState::SessionOpening);
 }
 

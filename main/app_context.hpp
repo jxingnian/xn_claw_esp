@@ -43,6 +43,8 @@ struct AppContext {
     AppState state = AppState::Boot;
     SessionInfo session;
     TaskInfo task;
+    bool wifi_ready = false;
+    bool audio_ready = false;
     std::string last_error;
     uint32_t state_tick = 0;
 };
