@@ -34,6 +34,14 @@ std::string build_open_session_url(const AppConfig& config) {
 
     return config.gateway_base_url + "/api/esp32/session/open";
 }
+
+std::string build_query_task_url(const AppConfig& config, const std::string& task_id) {
+    std::string base =
+        (!config.gateway_base_url.empty() && config.gateway_base_url.back() == '/')
+            ? config.gateway_base_url.substr(0, config.gateway_base_url.size() - 1)
+            : config.gateway_base_url;
+    return base + "/api/esp32/tasks?taskId=" + task_id;
+}
 }  // namespace
 
 bool Esp32VoiceClient::open_session(const AppConfig& config,
@@ -125,6 +133,89 @@ bool Esp32VoiceClient::open_session(const AppConfig& config,
     session.ready = true;
     session.conversation_id = conversation_id->valuestring;
     session.expires_in = static_cast<uint32_t>(expires_in->valuedouble);
+    error_message.clear();
+
+    cJSON_Delete(response_root);
+    return true;
+}
+
+bool Esp32VoiceClient::query_task(const AppConfig& config,
+                                  TaskInfo& task,
+                                  std::string& error_message) {
+    if (config.gateway_base_url.empty()) {
+        error_message = "gateway_base_url is empty";
+        return false;
+    }
+
+    if (config.gateway_token.empty()) {
+        error_message = "gateway_token is empty";
+        return false;
+    }
+
+    if (task.task_id.empty()) {
+        error_message = "task_id is empty";
+        return false;
+    }
+
+    HttpResponseBuffer response_buffer;
+    std::string task_url = build_query_task_url(config, task.task_id);
+    esp_http_client_config_t http_config = {};
+    http_config.url = task_url.c_str();
+    http_config.method = HTTP_METHOD_GET;
+    http_config.timeout_ms = 10000;
+    http_config.event_handler = http_event_handler;
+    http_config.user_data = &response_buffer;
+
+    esp_http_client_handle_t client = esp_http_client_init(&http_config);
+    if (client == nullptr) {
+        error_message = "esp_http_client_init failed";
+        return false;
+    }
+
+    std::string auth_header = "Bearer " + config.gateway_token;
+    esp_http_client_set_header(client, "Authorization", auth_header.c_str());
+
+    esp_err_t err = esp_http_client_perform(client);
+    if (err != ESP_OK) {
+        error_message = std::string("query_task http failed: ") + esp_err_to_name(err);
+        esp_http_client_cleanup(client);
+        return false;
+    }
+
+    int status_code = esp_http_client_get_status_code(client);
+    esp_http_client_cleanup(client);
+
+    if (status_code != 200) {
+        error_message = "query_task status=" + std::to_string(status_code) + " body=" +
+                        response_buffer.body;
+        return false;
+    }
+
+    cJSON* response_root = cJSON_Parse(response_buffer.body.c_str());
+    if (response_root == nullptr) {
+        error_message = "parse query_task response json failed";
+        return false;
+    }
+
+    cJSON* ok = cJSON_GetObjectItemCaseSensitive(response_root, "ok");
+    cJSON* task_node = cJSON_GetObjectItemCaseSensitive(response_root, "task");
+    cJSON* status = task_node ? cJSON_GetObjectItemCaseSensitive(task_node, "status") : nullptr;
+    cJSON* recognized =
+        task_node ? cJSON_GetObjectItemCaseSensitive(task_node, "recognizedText") : nullptr;
+    cJSON* reply = task_node ? cJSON_GetObjectItemCaseSensitive(task_node, "replyText") : nullptr;
+    cJSON* error_msg =
+        task_node ? cJSON_GetObjectItemCaseSensitive(task_node, "errorMessage") : nullptr;
+
+    if (!cJSON_IsTrue(ok) || !cJSON_IsString(status)) {
+        error_message = "query_task response missing status";
+        cJSON_Delete(response_root);
+        return false;
+    }
+
+    task.status = status->valuestring;
+    task.recognized_text = cJSON_IsString(recognized) ? recognized->valuestring : "";
+    task.reply_text = cJSON_IsString(reply) ? reply->valuestring : "";
+    task.error_message = cJSON_IsString(error_msg) ? error_msg->valuestring : "";
     error_message.clear();
 
     cJSON_Delete(response_root);

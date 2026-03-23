@@ -1,3 +1,4 @@
+#include "app_config.hpp"
 #include "app_context.hpp"
 #include "app_state_machine.hpp"
 
@@ -6,6 +7,7 @@
 
 extern "C" void app_main(void) {
     AppContext context;
+    context.config = load_app_config();
     AppStateMachine machine(context);
 
     machine.start();

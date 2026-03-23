@@ -1,0 +1,28 @@
+menu "XN ESP Claw"
+
+config XN_DEVICE_ID
+    string "Device ID"
+    default "esp32-dev-01"
+
+config XN_FIRMWARE_VERSION
+    string "Firmware version"
+    default "dev"
+
+config XN_GATEWAY_BASE_URL
+    string "Gateway base URL"
+    default "http://192.168.4.1:18789"
+
+config XN_GATEWAY_TOKEN
+    string "Gateway token"
+    default ""
+
+config XN_AUDIO_FORMAT_PCM
+    bool "Audio format PCM"
+    default y
+
+config XN_AUDIO_SAMPLE_RATE
+    int "Audio sample rate"
+    range 8000 48000
+    default 16000
+
+endmenu

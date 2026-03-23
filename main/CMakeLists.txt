@@ -1,4 +1,5 @@
 idf_component_register(SRCS
+                       "app_config.cpp"
                        "app_main.cpp"
                        "app_platform.cpp"
                        "app_state_machine.cpp"

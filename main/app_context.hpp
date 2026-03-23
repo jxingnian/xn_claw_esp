@@ -22,11 +22,11 @@ enum class AppState {
 };
 
 struct AppConfig {
-    std::string device_id = "esp32-dev-01";
-    std::string firmware_version = "dev";
-    std::string gateway_base_url = "http://192.168.4.1:18789";
+    std::string device_id;
+    std::string firmware_version;
+    std::string gateway_base_url;
     std::string gateway_token;
-    std::string audio_format = "pcm";
+    std::string audio_format;
     uint32_t sample_rate = 16000;
 };
 
