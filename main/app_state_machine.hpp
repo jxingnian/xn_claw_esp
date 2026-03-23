@@ -1,0 +1,23 @@
+#pragma once
+
+#include "app_context.hpp"
+#include "esp32voice_client.hpp"
+
+class AppStateMachine {
+   public:
+    explicit AppStateMachine(AppContext& context);
+
+    void start();
+    void step();
+
+   private:
+    void switch_to(AppState next_state);
+    void handle_boot();
+    void handle_wifi_connecting();
+    void handle_session_opening();
+    void handle_idle();
+    void handle_error();
+
+    AppContext& context_;
+    Esp32VoiceClient voice_client_;
+};
