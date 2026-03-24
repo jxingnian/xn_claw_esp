@@ -127,6 +127,10 @@ void AppStateMachine::handle_session_opening() {
 void AppStateMachine::handle_idle() {
     if (context_.state_tick == 1) {
         ESP_LOGI(kTag, "idle: waiting for input");
+    }
+
+    if (context_.audio_capture.button_pressed) {
+        context_.audio_capture.button_pressed = false;
         switch_to(AppState::Recording);
     }
 }
@@ -140,7 +144,7 @@ void AppStateMachine::handle_recording() {
             return;
         }
 
-        ESP_LOGI(kTag, "recording: capture triggered");
+        ESP_LOGI(kTag, "recording: waiting for gpio0 release");
         return;
     }
 
@@ -205,5 +209,7 @@ void AppStateMachine::handle_showing_text() {
 }
 
 void AppStateMachine::handle_error() {
-    ESP_LOGE(kTag, "error: %s", context_.last_error.c_str());
+    if (context_.state_tick == 1) {
+        ESP_LOGE(kTag, "error: %s", context_.last_error.c_str());
+    }
 }

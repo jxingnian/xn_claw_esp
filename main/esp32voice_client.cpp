@@ -98,7 +98,8 @@ bool Esp32VoiceClient::open_session(const AppConfig& config,
     }
 
     if (config.gateway_token.empty()) {
-        error_message = "gateway_token is empty";
+        error_message =
+            "gateway_token is empty; set CONFIG_XN_GATEWAY_TOKEN in menuconfig or sdkconfig";
         return false;
     }
 
@@ -188,7 +189,8 @@ bool Esp32VoiceClient::query_task(const AppConfig& config,
     }
 
     if (config.gateway_token.empty()) {
-        error_message = "gateway_token is empty";
+        error_message =
+            "gateway_token is empty; set CONFIG_XN_GATEWAY_TOKEN in menuconfig or sdkconfig";
         return false;
     }
 
@@ -273,7 +275,8 @@ bool Esp32VoiceClient::create_task(const AppConfig& config,
     }
 
     if (config.gateway_token.empty()) {
-        error_message = "gateway_token is empty";
+        error_message =
+            "gateway_token is empty; set CONFIG_XN_GATEWAY_TOKEN in menuconfig or sdkconfig";
         return false;
     }
 

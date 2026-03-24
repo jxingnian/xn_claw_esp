@@ -103,5 +103,5 @@ direct_dependencies:
 - espressif/gmf_ai_audio
 - idf
 manifest_hash: 64b0f712bcb81afc24542d75ca94823fc5ac93881e2ae84d4972884e35708fd9
-target: esp32
+target: esp32s3
 version: 2.0.0

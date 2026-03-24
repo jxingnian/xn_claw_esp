@@ -39,7 +39,9 @@ void audio_event_cb(const audio_mgr_event_t* event, void* user_ctx) {
     switch (event->type) {
         case AUDIO_MGR_EVENT_BUTTON_TRIGGER:
             context->audio_capture.pcm_samples.clear();
+            context->audio_capture.button_pressed = true;
             context->audio_capture.capture_requested = true;
+            context->audio_capture.capturing = true;
             context->audio_capture.capture_complete = false;
             break;
         case AUDIO_MGR_EVENT_VAD_START:
@@ -116,18 +118,7 @@ bool AppPlatform::init(AppContext& context, std::string& error_message) {
 }
 
 bool AppPlatform::start_capture(AppContext& context, std::string& error_message) {
-    context.audio_capture.pcm_samples.clear();
-    context.audio_capture.capture_requested = false;
-    context.audio_capture.capturing = false;
-    context.audio_capture.capture_complete = false;
-
-    esp_err_t ret = audio_manager_trigger_conversation();
-    if (ret != ESP_OK) {
-        error_message = std::string("audio_manager_trigger_conversation failed: ") +
-                        esp_err_to_name(ret);
-        return false;
-    }
-
+    (void)context;
     error_message.clear();
     return true;
 }

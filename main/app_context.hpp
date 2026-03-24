@@ -47,6 +47,7 @@ struct TaskInfo {
 
 struct AudioCaptureBuffer {
     std::vector<int16_t> pcm_samples;
+    bool button_pressed = false;
     bool capture_requested = false;
     bool capturing = false;
     bool capture_complete = false;

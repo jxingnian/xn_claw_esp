@@ -10,11 +10,11 @@ config XN_FIRMWARE_VERSION
 
 config XN_GATEWAY_BASE_URL
     string "Gateway base URL"
-    default "http://192.168.4.1:18789"
+    default "http://192.168.2.188:18789"
 
 config XN_GATEWAY_TOKEN
     string "Gateway token"
-    default ""
+    default "6173a83aabadd91cb636f41687c5fe42fe89c1bdd7996320"
 
 config XN_AUDIO_FORMAT_PCM
     bool "Audio format PCM"
